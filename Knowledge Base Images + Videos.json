@@ -1,0 +1,1155 @@
+{
+  "name": "Knowledge Base Images + Videos",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "1hnIKC-mz8kkttIqQHYvGmAL5-_-wJp5C",
+          "mode": "list",
+          "cachedResultName": "n8n",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1hnIKC-mz8kkttIqQHYvGmAL5-_-wJp5C"
+        },
+        "event": "fileCreated",
+        "options": {
+          "fileType": "all"
+        }
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        -416
+      ],
+      "id": "9c590c1d-dd0d-464e-a286-e628fff2a50d",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ROGNNr8Q2gRLkXCN",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.file_id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -288,
+        -448
+      ],
+      "id": "038bdffc-fd57-457c-a638-efea53c9211a",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ROGNNr8Q2gRLkXCN",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "dataType": "binary",
+        "binaryMode": "specificField",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fIlename",
+                "value": "={{ $('Google Drive').item.json.file_name }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        688,
+        112
+      ],
+      "id": "ed5bebae-8819-4f5c-8192-44fcd93df608",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": 100,
+        "chunkOverlap": 10,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        544,
+        176
+      ],
+      "id": "7f960090-0da2-423c-8dcd-a7dbafd068e5",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "=n8n_vectors",
+        "options": {
+          "collection": {
+            "values": {
+              "useCollection": true,
+              "collectionName": "={{ $json.file_name }}",
+              "collectionTableName": "collection"
+            }
+          },
+          "columnNames": {
+            "values": {}
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1,
+      "position": [
+        320,
+        -112
+      ],
+      "id": "c112f08f-d51a-4b3f-b0d3-cfbcfed865f0",
+      "name": "Knowledge Base",
+      "credentials": {
+        "postgres": {
+          "id": "rRNosF2RTKHCUhAS",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -848,
+        48
+      ],
+      "id": "01f8e9b6-0d89-4c72-ab62-94fa32c0a44a",
+      "name": "When clicking ‘Test workflow’",
+      "notesInFlow": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1wKDrzDUqaiZw2kDqmKrVG0AEwFyFQXftSd1DwInR0p0",
+          "mode": "list",
+          "cachedResultName": "RAG",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wKDrzDUqaiZw2kDqmKrVG0AEwFyFQXftSd1DwInR0p0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wKDrzDUqaiZw2kDqmKrVG0AEwFyFQXftSd1DwInR0p0/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        -576,
+        -288
+      ],
+      "id": "fd96bde3-8106-4b75-a47e-d1af2ac024c8",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JHBGdrbkX3o2fQBH",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const allInputs = $input.all();\n\n// Safely read items from those nodes (could be empty / not executed)\nconst driveItems = (() => {\n  try { return $('Google Drive2').all().map(i => i.json); }\n  catch { return []; }\n})();\n\nconst sheetItems = (() => {\n  try { return $('Google Sheets').all().map(i => i.json); }\n  catch { return []; }\n})();\n\n// Build list of processed file_ids from the sheet\nconst processedIds = sheetItems\n  .map(r => r.file_id)\n  .filter(id => typeof id === 'string' && id.trim() !== '');\n\n// Filter only NEW files not in sheet\nconst newFiles = driveItems.filter(f => {\n  const id = f.id || f.fileId || f.file_id;\n  return id && !processedIds.includes(id);\n});\n\n// Debug\nconsole.log(\"Drive files found:\", driveItems.length);\nconsole.log(\"Sheet rows found:\", sheetItems.length);\nconsole.log(\"Already processed IDs:\", processedIds.length);\nconsole.log(\"New files:\", newFiles);\nconsole.log(\"New files to download:\", newFiles.length);\n\n// Output new files\nreturn newFiles.map(f => ({\n  json: {\n    fileId: f.id || f.fileId || f.file_id,\n    fileName: f.name || f.fileName || f.file_name\n  }\n}));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -192,
+        -176
+      ],
+      "id": "eb252a52-2dd5-433a-ac39-2e106198c285",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1wKDrzDUqaiZw2kDqmKrVG0AEwFyFQXftSd1DwInR0p0",
+          "mode": "list",
+          "cachedResultName": "RAG",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wKDrzDUqaiZw2kDqmKrVG0AEwFyFQXftSd1DwInR0p0/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1wKDrzDUqaiZw2kDqmKrVG0AEwFyFQXftSd1DwInR0p0/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "file_name": "={{ $json.fileName }}",
+            "file_id": "={{ $json.fileId }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "file_name",
+              "displayName": "file_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "file_id",
+              "displayName": "file_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        0,
+        -176
+      ],
+      "id": "2458aaac-cb82-4b4b-91e8-e4795747cec3",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "JHBGdrbkX3o2fQBH",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "searchMethod": "query",
+        "returnAll": true,
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1hnIKC-mz8kkttIqQHYvGmAL5-_-wJp5C",
+            "mode": "list",
+            "cachedResultName": "n8n",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1hnIKC-mz8kkttIqQHYvGmAL5-_-wJp5C"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -576,
+        -64
+      ],
+      "id": "a90ba6a3-5ac7-480b-ada5-d05552d0607d",
+      "name": "Google Drive2",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ROGNNr8Q2gRLkXCN",
+          "name": "Google Drive account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -848,
+        -176
+      ],
+      "id": "aa385c38-35cf-41eb-bf3e-005d87bc9a87",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        -368,
+        -176
+      ],
+      "id": "fe218d00-d54f-4762-8f1e-63ab60932baf",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "content": "# Knowledge Base",
+        "height": 1324,
+        "width": 2220,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -976,
+        -1008
+      ],
+      "id": "70659ed5-604b-4564-be07-5c46e697a786",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        336,
+        112
+      ],
+      "id": "2e7d7fd3-f2ff-46ff-9152-650dad4fe7aa",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WPHWcztyy2LeSZ6J",
+          "name": "Google Gemini(PaLM) Api account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Give me a caption for this image that could be a description of it but make it is easy and simple words in english with strong description meaning",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        -128,
+        -704
+      ],
+      "id": "7a76cda6-a083-41a7-b30c-56ed5d3f8d50",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WPHWcztyy2LeSZ6J",
+          "name": "Google Gemini(PaLM) Api account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "Give me a caption for this Video that could be a description of it.\nbut make it is easy and simple words in english with strong description meaning",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        304,
+        -448
+      ],
+      "id": "3a931475-655e-45f0-b728-ecf83c9db5c9",
+      "name": "Analyze video",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WPHWcztyy2LeSZ6J",
+          "name": "Google Gemini(PaLM) Api account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('Google Sheets1').item.json.file_name }}",
+                    "rightValue": "png",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "3d340a0a-aa07-411f-afba-76374fe0c409"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2a6120c4-5b45-485b-88b1-608890431d3a",
+                    "leftValue": "={{ $('Google Sheets1').item.json.file_name }}",
+                    "rightValue": "mp4",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Video"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7bd85154-e556-4ad3-90ab-c3bd345e8cf9",
+                    "leftValue": "={{ $('Google Sheets1').item.json.file_name }}",
+                    "rightValue": "pdf",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "File"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7bf2a464-c1aa-4dd8-980e-c9a97148179d",
+                    "leftValue": "={{ $('Google Sheets1').item.json.file_name }}",
+                    "rightValue": "jpg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        48,
+        -464
+      ],
+      "id": "2ef8ea3f-3dc1-457f-9fee-5723ee2cff65",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -112,
+        -448
+      ],
+      "id": "94115447-d828-4c93-831f-5f5e917c7e8a",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "=n8n_vectors",
+        "options": {
+          "collection": {
+            "values": {
+              "useCollection": true,
+              "collectionName": "={{ $('Google Drive2').item.json.name }}",
+              "collectionTableName": "collection"
+            }
+          },
+          "columnNames": {
+            "values": {}
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1,
+      "position": [
+        624,
+        -976
+      ],
+      "id": "773617ba-d009-409b-8036-b2700472e6a4",
+      "name": "Knowledge Base1",
+      "credentials": {
+        "postgres": {
+          "id": "rRNosF2RTKHCUhAS",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -736
+      ],
+      "id": "93f3e691-8a0c-417c-8948-b987aac0a1dd",
+      "name": "Embeddings Google Gemini1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WPHWcztyy2LeSZ6J",
+          "name": "Google Gemini(PaLM) Api account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fIlename",
+                "value": "={{ $('Google Drive').item.json.file_name }}"
+              },
+              {
+                "name": "Image_url",
+                "value": "={{ $('image').item.json.image_url }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        912,
+        -800
+      ],
+      "id": "d120efcb-7c08-479f-ae71-fd9a437a3257",
+      "name": "Default Data Loader2"
+    },
+    {
+      "parameters": {
+        "chunkSize": 100,
+        "chunkOverlap": 10,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        976,
+        -656
+      ],
+      "id": "605decdc-3fe4-4a81-95ea-2b36d8a15a62",
+      "name": "Recursive Character Text Splitter1"
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "=n8n_vectors",
+        "options": {
+          "collection": {
+            "values": {
+              "useCollection": true,
+              "collectionName": "={{ $('Google Drive2').item.json.name }}",
+              "collectionTableName": "collection"
+            }
+          },
+          "columnNames": {
+            "values": {}
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1,
+      "position": [
+        816,
+        -448
+      ],
+      "id": "c6661792-1e91-4625-9f7f-635105920249",
+      "name": "Knowledge Base2",
+      "credentials": {
+        "postgres": {
+          "id": "rRNosF2RTKHCUhAS",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        704,
+        -192
+      ],
+      "id": "177ce6d3-af2d-41e0-b5e1-bd1ec4f6bf77",
+      "name": "Embeddings Google Gemini2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WPHWcztyy2LeSZ6J",
+          "name": "Google Gemini(PaLM) Api account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "fIlename",
+                "value": "={{ $('Google Drive').item.json.file_name }}"
+              },
+              {
+                "name": "video_url",
+                "value": "={{ $('video').item.json.video_url }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        960,
+        -288
+      ],
+      "id": "7d6c5232-9652-494d-8c5c-fca194399415",
+      "name": "Default Data Loader3"
+    },
+    {
+      "parameters": {
+        "chunkSize": 100,
+        "chunkOverlap": 10,
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        880,
+        -96
+      ],
+      "id": "6bfeda89-802f-462d-a5a4-dda8dbc2d9dc",
+      "name": "Recursive Character Text Splitter2"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const Text = $json.text\n\nreturn {\n  json: { Text }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        336,
+        -704
+      ],
+      "id": "e34a0f35-824e-495c-83ec-dc508838a607",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const Text = $json.text\n\nreturn {\n  json: { Text }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        640,
+        -448
+      ],
+      "id": "9d8fdb00-75e8-4bb7-9fb4-14ed3d9dc56c",
+      "name": "Code in JavaScript3"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// In \"Run Once for Each Item\", use the current item\nconst fileId = $('Switch').item.json.file_id\nconst fileName =  $('Switch').item.json.file_name\n\n// لو فيه text جاي من analyze video / image\nconst text = $json.content.parts[0].text\n\n// MUST return a single item object (NOT an array)\nreturn {\n  json: {\n    image_url: `https://drive.google.com/file/d/${fileId}/view`,\n    fileId,\n    fileName,\n    text,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        112,
+        -704
+      ],
+      "id": "d20071e3-ba8c-42d2-9812-48b59d83be29",
+      "name": "image"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// In \"Run Once for Each Item\", use the current item\nconst fileId = $('Switch').item.json.file_id\nconst fileName =  $('Switch').item.json.file_name\n\n// لو فيه text جاي من analyze video / image\nconst text = $json.content.parts[0].text\n\n// MUST return a single item object (NOT an array)\nreturn {\n  json: {\n    video_url: `https://drive.google.com/file/d/${fileId}/view`,\n    fileId,\n    fileName,\n    text,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        464,
+        -448
+      ],
+      "id": "a9f836c3-df47-4e04-8c70-d8012e9dc85f",
+      "name": "video"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Drive2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Knowledge Base",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Base": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Test workflow’": {
+      "main": [
+        [
+          {
+            "node": "Google Drive2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Drive2",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Knowledge Base",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze video": {
+      "main": [
+        [
+          {
+            "node": "video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Knowledge Base",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        []
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini1": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Knowledge Base1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader2": {
+      "ai_document": [
+        [
+          {
+            "node": "Knowledge Base1",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter1": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader2",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini2": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Knowledge Base2",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader3": {
+      "ai_document": [
+        [
+          {
+            "node": "Knowledge Base2",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter2": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader3",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Knowledge Base1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript3": {
+      "main": [
+        [
+          {
+            "node": "Knowledge Base2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Base2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Knowledge Base1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "image": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "video": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "dd012062-e4e1-4cc8-bb15-33ddaf2aa507",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3ac13427389460a4252847412bfbb33350ffdad24ed54518f49e1245f48afa5e"
+  },
+  "id": "axjbBzJdP00UYc8C",
+  "tags": []
+}

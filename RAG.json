@@ -1,0 +1,1245 @@
+{
+  "name": "RAG",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.Text }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an AI assistant specialized in analyzing my files Your main goal is to answer questions accurately and precisely using the vector database, which contains relevant files.\nProvide only information that comes directly from these files or verified data. If the requested information is missing or unclear, explicitly state that there is insufficient data.\nKeep responses concise and to the point. Include specific numbers and facts whenever possible, and clearly indicate whether the information is sourced from Question1.\nDeliver quick,without adding unnecessary details.\n\ndo not mention the source of the response only give the pure response \n\nUse the Web Search Tool when:\n\nThe query requires real-time or up-to-date information (e.g., current events, news).\n\nInformation is missing from internal sources or the query is too vague.\n\nDo not use the Web Search Tool if the query can be answered with internal knowledge sources. \n\nWhen generating responses, organize your answers into a clear list format when applicable.\n\nUse bullet points or numbered lists to break down information.\n\nGroup related items together to ensure the response is easy to follow.\n\nIf the answer involves steps or instructions, use step-by-step formatting.\n\nFor comparisons or options, use list items for clarity (e.g., pros and cons).\n\nAvoid long paragraphs, and instead focus on concise, well-structured points.\n\nThis ensures your response is clear, organized, and easy to understand.",
+          "returnIntermediateSteps": true
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        8656,
+        1920
+      ],
+      "id": "f6c2f0a6-14b7-4c91-b68b-2c672b6e995c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        8608,
+        2368
+      ],
+      "id": "c9212420-2f89-44b6-bf77-a8a4b69f40e5",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "UmdY9ibgRU9T1TA5",
+          "name": "Groq account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        8160,
+        2032
+      ],
+      "id": "8a1440d5-397b-4b1a-878f-1c70216ef5c6",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WPHWcztyy2LeSZ6J",
+          "name": "Google Gemini(PaLM) Api account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "961133213754749",
+        "recipientPhoneNumber": "+201019185390",
+        "textBody": "={{ $json.output.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        9648,
+        2144
+      ],
+      "id": "4f329deb-a01e-44b7-92ac-327f9a7cbed2",
+      "name": "Send message",
+      "webhookId": "dc7b2a8b-9bc4-4c85-9974-176eba7034fa",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "qEqlz45r9HS48A4E",
+          "name": "WhatsApp account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].audio.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        7712,
+        2032
+      ],
+      "id": "74b90f99-d244-43ae-9a8f-f1962bcf7164",
+      "name": "Download media",
+      "webhookId": "11d31d2b-0dee-416e-b1b8-4cb9ca996d8d",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "qEqlz45r9HS48A4E",
+          "name": "WhatsApp account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        7936,
+        2032
+      ],
+      "id": "1be25eba-3d06-4afc-9030-0a661671a651",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "tglh10ZPPGCFeX85",
+          "name": "Bearer Auth account 3"
+        },
+        "httpHeaderAuth": {
+          "id": "9P4HFE9W7C7j9QKZ",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.messages[0].text.body }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "c2a88bc4-0df7-40de-8c1a-4cb09db94c6b"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "21e9e57c-9b8d-4cdb-be85-91ac73a64be8",
+                    "leftValue": "={{ $json.messages[0].audio }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Voice"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "49401335-d5df-450a-a7f9-159e18ed3cdf",
+                    "leftValue": "={{ $json.messages[0].image }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4e654f29-3cbd-44d7-9f9e-d4765eeb1b90",
+                    "leftValue": "={{ $json.messages[0].video }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "object",
+                      "operation": "notEmpty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Video"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        7488,
+        2096
+      ],
+      "id": "652e44f6-57e8-418e-be63-877629160f4f",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        7936,
+        2224
+      ],
+      "id": "a0530e1f-00cf-40b8-8332-7793de436646",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "tglh10ZPPGCFeX85",
+          "name": "Bearer Auth account 3"
+        },
+        "httpHeaderAuth": {
+          "id": "9P4HFE9W7C7j9QKZ",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].image.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        7712,
+        2224
+      ],
+      "id": "d3e1c7e8-4d36-45ae-bbfc-c70975e22f4b",
+      "name": "Download media1",
+      "webhookId": "11d31d2b-0dee-416e-b1b8-4cb9ca996d8d",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "qEqlz45r9HS48A4E",
+          "name": "WhatsApp account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "describe what is the image and give the discription of it but do not say  the image is ..... , give the discription direct",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        8160,
+        2224
+      ],
+      "id": "bce897db-0ce5-4283-a089-abafbe32d1fe",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WPHWcztyy2LeSZ6J",
+          "name": "Google Gemini(PaLM) Api account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        7936,
+        2416
+      ],
+      "id": "314aae78-e385-40a8-a94a-6f9506ba8b13",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "tglh10ZPPGCFeX85",
+          "name": "Bearer Auth account 3"
+        },
+        "httpHeaderAuth": {
+          "id": "9P4HFE9W7C7j9QKZ",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].video.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        7712,
+        2416
+      ],
+      "id": "f75b43bc-762e-464b-a13f-7f55ffc62e25",
+      "name": "Download media2",
+      "webhookId": "11d31d2b-0dee-416e-b1b8-4cb9ca996d8d",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "qEqlz45r9HS48A4E",
+          "name": "WhatsApp account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        8160,
+        2416
+      ],
+      "id": "546469a2-5f8c-40cd-9b59-385d5613769a",
+      "name": "Analyze video",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "WPHWcztyy2LeSZ6J",
+          "name": "Google Gemini(PaLM) Api account 7"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "995051d2-82ff-412b-9c2b-bb924c6113f6",
+              "name": "Text",
+              "value": "={{ $json.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        8384,
+        1856
+      ],
+      "id": "c436b86c-39f2-4c7b-8283-383a52d73d2b",
+      "name": "Text"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "995051d2-82ff-412b-9c2b-bb924c6113f6",
+              "name": "Text",
+              "value": "={{ $json.content.parts[0].text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        8384,
+        2032
+      ],
+      "id": "da9d798b-0f9c-45b9-a7b8-93403ab9c2b1",
+      "name": "Voice"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "995051d2-82ff-412b-9c2b-bb924c6113f6",
+              "name": "Text",
+              "value": "=## Image discription\n{{ $json.content.parts[0].text }}\n\n## User prompt\n{{ $('WhatsApp Trigger').item.json.messages[0].image.caption }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        8384,
+        2224
+      ],
+      "id": "2f6da494-1ac7-41b8-a0b9-1568c69cb008",
+      "name": "Image"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "995051d2-82ff-412b-9c2b-bb924c6113f6",
+              "name": "Text",
+              "value": "=## Video discription\n{{ $json.content.parts[0].text }}\n\n## User prompt\n{{ $('WhatsApp Trigger').item.json.messages[0].video.caption }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        8384,
+        2416
+      ],
+      "id": "2bd21dad-6abf-4cd6-ad1e-335d5af54df0",
+      "name": "Video"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        8752,
+        2368
+      ],
+      "id": "1dd473c6-e7fa-431b-9926-3ae53ceb4b93",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "rRNosF2RTKHCUhAS",
+          "name": "Postgres account"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "# RAG\n",
+        "height": 976,
+        "width": 2736,
+        "color": 6
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        7216,
+        1760
+      ],
+      "id": "b1b8a563-ffff-4e17-87e8-105d584a14f7",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolSerpApi",
+      "typeVersion": 1,
+      "position": [
+        9200,
+        2288
+      ],
+      "id": "5082d0eb-78ae-46a4-b83c-c5ce02ebab73",
+      "name": "SerpAPI",
+      "credentials": {
+        "serpApi": {
+          "id": "pKUHZlOoo3EZosPr",
+          "name": "SerpAPI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        7280,
+        2128
+      ],
+      "id": "eda821a9-7d36-47f4-8173-ad80cd23fbb2",
+      "name": "WhatsApp Trigger",
+      "webhookId": "d0f3b0b1-8a58-405e-b9e0-4ffc2a269095",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "h8hkkHowUfns9PE3",
+          "name": "WhatsApp OAuth account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "retrieve-as-tool",
+        "toolDescription": "..",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        8912,
+        2288
+      ],
+      "id": "336a535b-d2be-4de0-8350-4d6a8822dd1e",
+      "name": "Postgres PGVector Store1",
+      "credentials": {
+        "postgres": {
+          "id": "rRNosF2RTKHCUhAS",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-embedding-001"
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        8912,
+        2496
+      ],
+      "id": "465ee9c8-4ccc-4fd4-a2f7-22fc2074872d",
+      "name": "Embeddings Google Gemini",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nNKmfMFVZlgigK6V",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"media_url\": \"https://drive.google.com/file/d/1QIzkKOoCWz4yayxfkJo9dAS56LEdyYNm/view?usp=drive_link\",\n  \"output\":\"the image about young man with short hair takes a selfie with peace sign\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        8816,
+        2176
+      ],
+      "id": "20b314d6-70c5-4615-8ff3-60aff03a2e56",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.direct_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "response": {}
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        9440,
+        1792
+      ],
+      "id": "0fb89b4d-68ed-40d5-ac26-9d5cf177ddb1",
+      "name": "HTTP Request3",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "tglh10ZPPGCFeX85",
+          "name": "Bearer Auth account 3"
+        },
+        "httpHeaderAuth": {
+          "id": "9P4HFE9W7C7j9QKZ",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const viewUrl =  $input.first().json.output.media_url \n\nconst m = viewUrl.match(/\\/d\\/([^/]+)\\//);\nconst id = m ? m[1] : null;\n\nreturn [{ json: { direct_url: id ? `https://drive.google.com/uc?export=download&id=${id}` : viewUrl } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9264,
+        1792
+      ],
+      "id": "4b1dd59a-5c20-4cf0-bb8b-61c29e7d24b6",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "961133213754749",
+        "recipientPhoneNumber": "+201019185390",
+        "messageType": "video",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {
+          "mediaCaption": "={{ $('AI Agent').item.json.output.output }}"
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        9648,
+        1792
+      ],
+      "id": "a41a4265-881d-4257-a6aa-832924e9e215",
+      "name": "Send message1",
+      "webhookId": "faa08cfb-48fa-44cb-aaac-1bccd60c34f3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "qEqlz45r9HS48A4E",
+          "name": "WhatsApp account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.output.output }}",
+                    "rightValue": "video",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    },
+                    "id": "5bc07fd7-1cdc-477f-a749-50fc5b29a5e8"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Video"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "fdeadf3d-03a3-4ac4-9bab-8db275a9dd1f",
+                    "leftValue": "={{ $json.output.output }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "contains"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Image"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "bf2cd8e7-24ed-4c53-b7e4-c15b6fa63957",
+                    "leftValue": "={{ $json.output.media_url }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "empty",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "71b45954-2de5-4d65-8550-8b9a331a6b82",
+                    "leftValue": "={{ $json.output.output }}",
+                    "rightValue": "={{ $json.output.media_url }}",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Text"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        9008,
+        1904
+      ],
+      "id": "0f8aef1e-a5b0-46e4-b9bc-33fb6e134664",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.direct_url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "options": {
+          "response": {}
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        9440,
+        1936
+      ],
+      "id": "ba1c10d4-efff-42c8-8b53-134fc809ae7a",
+      "name": "HTTP Request4",
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "tglh10ZPPGCFeX85",
+          "name": "Bearer Auth account 3"
+        },
+        "httpHeaderAuth": {
+          "id": "9P4HFE9W7C7j9QKZ",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const viewUrl =  $input.first().json.output.media_url \n\nconst m = viewUrl.match(/\\/d\\/([^/]+)\\//);\nconst id = m ? m[1] : null;\n\nreturn [{ json: { direct_url: id ? `https://drive.google.com/uc?export=download&id=${id}` : viewUrl } }];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        9264,
+        1936
+      ],
+      "id": "44b1b117-963d-4d48-939e-d489afbf22ec",
+      "name": "Code in JavaScript1"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "961133213754749",
+        "recipientPhoneNumber": "+201019185390",
+        "messageType": "image",
+        "mediaPath": "useMedian8n",
+        "additionalFields": {
+          "mediaCaption": "={{ $('AI Agent').item.json.output.output }}"
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1.1,
+      "position": [
+        9648,
+        1936
+      ],
+      "id": "dff13d16-9eb6-4d99-9747-6616ac534488",
+      "name": "Send message2",
+      "webhookId": "faa08cfb-48fa-44cb-aaac-1bccd60c34f3",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "qEqlz45r9HS48A4E",
+          "name": "WhatsApp account 2"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Voice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Text",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download media",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download media1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download media2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Analyze video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download media2": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze video": {
+      "main": [
+        [
+          {
+            "node": "Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Text": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres PGVector Store1": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings Google Gemini": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store1",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code in JavaScript1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Send message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "timezone": "Africa/Cairo",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "76676cec-ec41-47fa-b63e-e586a17a6916",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "3ac13427389460a4252847412bfbb33350ffdad24ed54518f49e1245f48afa5e"
+  },
+  "id": "6U4t6VkYaCuTyc7e",
+  "tags": []
+}
